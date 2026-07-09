@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herbarium — The Online School of Botanical Observation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --loam:#14170F;
+    --panel:#1B2016;
+    --panel-2:#20261A;
+    --ochre:#C9A227;
+    --ochre-dim: rgba(201,162,39,0.28);
+    --moss:#6E8358;
+    --text:#EDE6D6;
+    --muted:#8B9180;
+    --line: rgba(237,230,214,0.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--loam);
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    position:relative;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--ochre); color:var(--loam);}
+  a{color:inherit; text-decoration:none;}
+  .serif{font-family:'Fraunces', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  .grain{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .canopy{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 70% 45% at 15% -5%, rgba(201,162,39,0.07), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 30%, rgba(110,131,88,0.10), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 110%, rgba(201,162,39,0.05), transparent 60%);
+  }
+
+  section, header, footer{position:relative; z-index:2;}
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:26px 6vw; position:fixed; top:0; left:0; right:0; z-index:40;
+    background:linear-gradient(180deg, rgba(20,23,15,0.92), rgba(20,23,15,0));
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-size:19px; font-weight:600;}
+  .logo .mark{
+    width:22px; height:22px; border:1px solid var(--ochre); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ochre);
+  }
+  nav ul{list-style:none; display:flex; gap:36px;}
+  nav a{font-size:14px; color:var(--muted); transition:color 0.25s ease;}
+  nav a:hover, nav a.active{color:var(--ochre);}
+  .nav-cta{
+    border:1px solid var(--ochre-dim); padding:9px 18px; border-radius:2px; font-size:13px; color:var(--ochre);
+    transition:all 0.25s ease;
+  }
+  .nav-cta:hover{background:var(--ochre); color:var(--loam);}
+  .menu-btn{display:none; background:none; border:none; color:var(--text); font-size:22px; cursor:pointer;}
+  @media (max-width:900px){ nav ul{display:none;} .menu-btn{display:block;} }
+
+  .wrap{padding:0 6vw;}
+
+  .hero{
+    min-height:100vh; display:flex; align-items:center;
+    padding-top:110px; padding-bottom:60px;
+  }
+  .hero-grid{display:grid; grid-template-columns:1.15fr 0.85fr; gap:60px; align-items:center; width:100%;}
+  @media (max-width:920px){ .hero-grid{grid-template-columns:1fr;} }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px; margin-bottom:26px;
+    font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);
+  }
+  .eyebrow .leaf-dot{color:var(--moss);}
+  .hero h1{
+    font-size:clamp(2.4rem, 5.6vw, 4.6rem); font-weight:600; line-height:1.04; letter-spacing:-0.01em;
+    max-width:14ch;
+  }
+  .hero h1 em{ font-style:italic; color:var(--ochre); font-weight:500;}
+  .hero-sub{margin-top:26px; max-width:46ch; font-size:17px; line-height:1.7; color:var(--muted);}
+  .hero-actions{display:flex; gap:16px; margin-top:40px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--ochre); color:var(--loam); padding:15px 30px; border-radius:2px;
+    font-weight:600; font-size:14px; transition:transform 0.2s ease, box-shadow 0.2s ease; display:inline-block;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 28px -10px var(--ochre-dim);}
+  .btn-ghost{border:1px solid var(--line); padding:15px 30px; border-radius:2px; font-size:14px; transition:border-color 0.2s ease;}
+  .btn-ghost:hover{border-color:var(--ochre-dim);}
+
+  .hero-meta{display:flex; gap:44px; margin-top:56px; flex-wrap:wrap;}
+  .hero-meta .m-num{font-family:'IBM Plex Mono',monospace; font-size:22px; color:var(--ochre);}
+  .hero-meta .m-label{font-size:12px; color:var(--muted); margin-top:5px; max-width:16ch;}
+
+  .specimen-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:30px;
+    position:relative;
+  }
+  .specimen-card::before{
+    content:''; position:absolute; top:14px; left:14px; right:14px; bottom:14px;
+    border:1px dashed var(--line); pointer-events:none;
+  }
+  .specimen-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px;}
+  .specimen-id{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ochre); letter-spacing:0.05em;}
+  .specimen-stamp{
+    width:38px; height:38px; border:1px solid var(--ochre-dim); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--muted);
+    transform:rotate(-12deg); text-align:center; line-height:1.1;
+  }
+  .specimen-illustration{ display:flex; justify-content:center; margin:18px 0 22px; }
+  .specimen-illustration svg{ width:120px; height:140px; }
+  .specimen-name{font-size:20px; font-weight:600; margin-bottom:4px;}
+  .specimen-latin{font-style:italic; color:var(--muted); font-size:13px; margin-bottom:16px;}
+  .specimen-tags{display:flex; gap:8px; flex-wrap:wrap;}
+  .specimen-tags span{
+    font-size:11px; border:1px solid var(--line); padding:5px 10px; border-radius:20px; color:var(--muted);
+  }
+
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;
+    padding-top:120px; margin-bottom:56px;
+  }
+  .section-head .tag{
+    font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:var(--moss); display:block; margin-bottom:14px;
+  }
+  .section-head h2{font-size:clamp(1.8rem,4vw,2.8rem); font-weight:600; max-width:16ch;}
+  .section-head p{max-width:36ch; color:var(--muted); font-size:15px; line-height:1.65;}
+
+  .about{padding-bottom:110px;}
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;}
+  @media (max-width:900px){ .about-grid{grid-template-columns:1fr;} }
+  .about-copy p{font-size:16px; line-height:1.8; color:#C9CBBE; margin-bottom:20px;}
+  .about-copy p:first-child{font-size:18px; color:var(--text);}
+  .founder-tag{
+    margin-top:26px; padding-top:22px; border-top:1px solid var(--line);
+    display:flex; gap:14px; align-items:center;
+  }
+  .founder-tag .f-mark{width:40px; height:40px; border-radius:50%; background:var(--panel-2); display:flex; align-items:center; justify-content:center; color:var(--ochre); font-family:'Fraunces',serif; font-style:italic;}
+  .founder-tag .f-name{font-weight:600; font-size:14px;}
+  .founder-tag .f-role{font-size:12px; color:var(--muted);}
+
+  .field-notes{display:flex; flex-direction:column; gap:0;}
+  .field-note{border-top:1px solid var(--line); padding:22px 0; display:grid; grid-template-columns:70px 1fr; gap:18px;}
+  .field-note:last-child{border-bottom:1px solid var(--line);}
+  .field-note .fn-num{font-family:'IBM Plex Mono',monospace; color:var(--ochre); font-size:13px;}
+  .field-note .fn-title{font-weight:600; margin-bottom:6px; font-size:15px;}
+  .field-note .fn-desc{color:var(--muted); font-size:14px; line-height:1.6;}
+
+  .curriculum{padding-bottom:110px;}
+  .specimen-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  @media (max-width:980px){ .specimen-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:640px){ .specimen-grid{grid-template-columns:1fr;} }
+  .specimen-grid .specimen-card{transition:transform 0.3s ease, border-color 0.3s ease; cursor:default;}
+  .specimen-grid .specimen-card:hover{transform:translateY(-6px); border-color:var(--ochre-dim);}
+  .level-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.05em; color:var(--muted);
+    text-transform:uppercase;
+  }
+
+  .method{padding-bottom:110px;}
+  .method-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line);}
+  @media (max-width:900px){ .method-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .method-grid{grid-template-columns:1fr;} }
+  .method-step{background:var(--panel); padding:34px 28px;}
+  .method-step .ms-num{font-family:'IBM Plex Mono',monospace; color:var(--ochre); font-size:13px; margin-bottom:16px; display:block;}
+  .method-step h3{font-size:18px; margin-bottom:10px; font-weight:600;}
+  .method-step p{color:var(--muted); font-size:13.5px; line-height:1.65;}
+
+  .testimonials{padding-bottom:110px;}
+  .test-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  @media (max-width:900px){ .test-grid{grid-template-columns:1fr;} }
+  .test-card{border:1px solid var(--line); border-radius:3px; padding:30px; background:var(--panel);}
+  .test-quote{font-size:15px; line-height:1.7; color:#D8DACB; margin-bottom:22px;}
+  .test-quote::before{content:'\201C'; color:var(--ochre); font-family:'Fraunces',serif; font-size:26px;}
+  .test-person{display:flex; align-items:center; gap:12px;}
+  .test-avatar{width:34px; height:34px; border-radius:50%; background:var(--panel-2); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--ochre); font-family:'Fraunces',serif;}
+  .test-name{font-size:13px; font-weight:600;}
+  .test-role{font-size:12px; color:var(--muted);}
+
+  .enroll{padding:0 6vw 100px;}
+  .enroll-inner{
+    background:var(--panel); border:1px solid var(--line); border-radius:4px;
+    padding:70px 50px; display:grid; grid-template-columns:1fr 1fr; gap:60px; position:relative; overflow:hidden;
+  }
+  @media (max-width:900px){ .enroll-inner{grid-template-columns:1fr; padding:44px 26px;} }
+  .enroll-inner::before{
+    content:''; position:absolute; width:460px; height:460px; border-radius:50%;
+    background:radial-gradient(circle, var(--ochre-dim), transparent 70%); top:-220px; right:-140px; opacity:0.5;
+  }
+  .enroll h2{font-size:clamp(1.7rem,4vw,2.4rem); margin-bottom:16px; position:relative;}
+  .enroll > div > p{color:var(--muted); max-width:38ch; line-height:1.65; position:relative;}
+  .form-field{margin-bottom:18px;}
+  .form-field label{display:block; font-size:12px; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;}
+  .form-field input, .form-field select, .form-field textarea{
+    width:100%; background:var(--loam); border:1px solid var(--line); color:var(--text);
+    padding:13px 15px; border-radius:2px; font-family:'Work Sans',sans-serif; font-size:14px; transition:border-color 0.2s ease;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus{outline:none; border-color:var(--ochre);}
+  .form-field textarea{resize:vertical; min-height:80px;}
+
+  footer{
+    padding:34px 6vw; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    font-size:13px; color:var(--muted);
+  }
+  footer .foot-links{display:flex; gap:24px;}
+  footer .foot-links a:hover{color:var(--ochre);}
+
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity 0.7s ease, transform 0.7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="canopy"></div>
+<div class="grain"></div>
+
+<header>
+  <div class="logo"><span class="mark">H</span> Herbarium</div>
+  <nav>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#curriculum">Curriculum</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#enroll">Enroll</a></li>
+    </ul>
+  </nav>
+  <a href="#enroll" class="nav-cta">Start observing</a>
+  <button class="menu-btn" aria-label="Menu">☰</button>
+</header>
+
+<section id="home" class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow"><span class="leaf-dot">✦</span> AN ONLINE SCHOOL OF PLANT OBSERVATION</div>
+      <h1 class="serif">Learn to actually <em>see</em> what's growing around you.</h1>
+      <p class="hero-sub">Herbarium teaches plant identification and botanical illustration the way a real collection is built — one specimen at a time, observed closely, sketched by hand, and correctly named.</p>
+      <div class="hero-actions">
+        <a href="#curriculum" class="btn-primary">Browse the curriculum</a>
+        <a href="#method" class="btn-ghost">See how it works</a>
+      </div>
+      <div class="hero-meta">
+        <div>
+          <div class="m-num mono">42</div>
+          <div class="m-label">Specimen-based lessons across 6 courses.</div>
+        </div>
+        <div>
+          <div class="m-num mono">1,900+</div>
+          <div class="m-label">Students who've completed a full course.</div>
+        </div>
+        <div>
+          <div class="m-num mono">6 wks</div>
+          <div class="m-label">Average time to identify your first 50 species.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen-card reveal">
+      <div class="specimen-top">
+        <span class="specimen-id mono">SPECIMEN NO. 001</span>
+        <div class="specimen-stamp">HERB.<br>SCHOOL</div>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 10 C60 40 45 55 45 85 C45 105 52 120 60 130 C68 120 75 105 75 85 C75 55 60 40 60 10 Z" stroke="#EDE6D6" stroke-width="1.2" opacity="0.85"/>
+          <path d="M60 20 L60 125" stroke="#C9A227" stroke-width="1"/>
+          <path d="M60 40 L48 30 M60 40 L72 30 M60 60 L46 52 M60 60 L74 52 M60 80 L47 74 M60 80 L73 74 M60 100 L49 96 M60 100 L71 96" stroke="#6E8358" stroke-width="0.8" opacity="0.8"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Beginning Botanical Sketching</div>
+      <div class="specimen-latin">Course 01 · Foundations</div>
+      <div class="specimen-tags">
+        <span>4 weeks</span>
+        <span>No experience needed</span>
+        <span>Ink &amp; graphite</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="wrap about">
+  <div class="section-head reveal">
+    <div>
+      <span class="tag mono">ABOUT THE SCHOOL</span>
+      <h2 class="serif">Started at a herbarium, not a startup.</h2>
+    </div>
+    <p>Herbarium grew out of a university plant-collection archive — and it still teaches the way that archive was built.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-copy reveal">
+      <p>Herbarium began in the basement of a university herbarium, where our founder spent six years cataloguing pressed specimens collected over more than a century.</p>
+      <p>What struck her wasn't the plants — it was the method. Every sheet in that collection followed the same discipline: observe the plant closely in the field, record its structure by hand, key it out against known species, and file it correctly so the next person could find it.</p>
+      <p>That discipline is slow by design, and it's exactly what most plant-ID apps and quick courses skip. Herbarium teaches it properly, over weeks rather than minutes, because that's how the skill actually sticks.</p>
+      <div class="founder-tag">
+        <div class="f-mark serif">R</div>
+        <div>
+          <div class="f-name">Dr. Rosa Feldman</div>
+          <div class="f-role">Founder — formerly Assistant Curator, University Herbarium</div>
+        </div>
+      </div>
+    </div>
+    <div class="field-notes reveal">
+      <div class="field-note">
+        <div class="fn-num mono">01</div>
+        <div>
+          <div class="fn-title">Small, weekly cohorts</div>
+          <div class="fn-desc">Every course runs in cohorts of 20, so an instructor can review your sketches and corrections personally each week.</div>
+        </div>
+      </div>
+      <div class="field-note">
+        <div class="fn-num mono">02</div>
+        <div>
+          <div class="fn-title">Real specimens, not stock photos</div>
+          <div class="fn-desc">Lessons are built around pressed and living specimens from partner herbaria, not generic reference images.</div>
+        </div>
+      </div>
+      <div class="field-note">
+        <div class="fn-num mono">03</div>
+        <div>
+          <div class="fn-title">A method, not a shortcut</div>
+          <div class="fn-desc">You'll learn to key out a plant from structure, the same skill professional botanists rely on — no app required.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="curriculum" class="wrap curriculum">
+  <div class="section-head reveal">
+    <div>
+      <span class="tag mono">THE CURRICULUM</span>
+      <h2 class="serif">Six courses, each a set of specimens.</h2>
+    </div>
+    <p>Start with Foundations, then branch into illustration, identification, or ecology depending on what you want to get good at.</p>
+  </div>
+  <div class="specimen-grid reveal">
+
+    <div class="specimen-card">
+      <div class="specimen-top">
+        <span class="specimen-id mono">NO. 002</span>
+        <span class="level-tag">Beginner</span>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 130 C40 110 30 80 40 55 C48 35 60 20 60 15 C60 20 72 35 80 55 C90 80 80 110 60 130 Z" stroke="#EDE6D6" stroke-width="1.2" opacity="0.85"/>
+          <path d="M60 25 L60 125" stroke="#C9A227" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Leaf &amp; Structure Basics</div>
+      <div class="specimen-latin">Learn the vocabulary botanists use to describe any plant.</div>
+      <div class="specimen-tags"><span>3 weeks</span><span>Foundations</span></div>
+    </div>
+
+    <div class="specimen-card">
+      <div class="specimen-top">
+        <span class="specimen-id mono">NO. 011</span>
+        <span class="level-tag">Intermediate</span>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="45" r="16" stroke="#EDE6D6" stroke-width="1.1" opacity="0.85"/>
+          <path d="M60 60 L60 125" stroke="#C9A227" stroke-width="1"/>
+          <path d="M60 80 L44 70 M60 95 L76 85 M60 110 L46 102" stroke="#6E8358" stroke-width="0.8" opacity="0.8"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Field Identification I</div>
+      <div class="specimen-latin">Key out 60 common regional species from scratch.</div>
+      <div class="specimen-tags"><span>6 weeks</span><span>Requires No. 002</span></div>
+    </div>
+
+    <div class="specimen-card">
+      <div class="specimen-top">
+        <span class="specimen-id mono">NO. 014</span>
+        <span class="level-tag">Intermediate</span>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 100 C40 70 50 60 60 60 C70 60 80 70 90 100" stroke="#EDE6D6" stroke-width="1.1" opacity="0.85"/>
+          <path d="M60 60 L60 125" stroke="#C9A227" stroke-width="1"/>
+          <path d="M45 90 Q60 75 75 90" stroke="#6E8358" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Botanical Illustration</div>
+      <div class="specimen-latin">Ink and graphite technique for scientific plant plates.</div>
+      <div class="specimen-tags"><span>8 weeks</span><span>Requires No. 002</span></div>
+    </div>
+
+    <div class="specimen-card">
+      <div class="specimen-top">
+        <span class="specimen-id mono">NO. 021</span>
+        <span class="level-tag">Advanced</span>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 15 C75 35 90 45 90 70 C90 100 78 120 60 130 C42 120 30 100 30 70 C30 45 45 35 60 15 Z" stroke="#EDE6D6" stroke-width="1.1" opacity="0.85"/>
+          <path d="M60 40 C50 55 50 90 60 115 C70 90 70 55 60 40 Z" stroke="#6E8358" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Field Identification II</div>
+      <div class="specimen-latin">Trickier families: grasses, sedges, and look-alikes.</div>
+      <div class="specimen-tags"><span>8 weeks</span><span>Requires No. 011</span></div>
+    </div>
+
+    <div class="specimen-card">
+      <div class="specimen-top">
+        <span class="specimen-id mono">NO. 027</span>
+        <span class="level-tag">Advanced</span>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 20 Q90 40 90 70 Q90 100 60 130 Q30 100 30 70 Q30 40 60 20 Z" stroke="#EDE6D6" stroke-width="1.1" opacity="0.8"/>
+          <path d="M40 60 Q60 50 80 60 M40 90 Q60 80 80 90" stroke="#C9A227" stroke-width="0.9"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Ecology &amp; Habitat Reading</div>
+      <div class="specimen-latin">Understand why a plant grows where it grows.</div>
+      <div class="specimen-tags"><span>5 weeks</span><span>Requires No. 011</span></div>
+    </div>
+
+    <div class="specimen-card">
+      <div class="specimen-top">
+        <span class="specimen-id mono">NO. 034</span>
+        <span class="level-tag">Capstone</span>
+      </div>
+      <div class="specimen-illustration">
+        <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="30" width="60" height="85" rx="2" stroke="#EDE6D6" stroke-width="1" opacity="0.8"/>
+          <path d="M45 50 L75 50 M45 62 L75 62 M45 74 L65 74" stroke="#6E8358" stroke-width="0.8"/>
+          <circle cx="76" cy="95" r="5" stroke="#C9A227" stroke-width="0.9"/>
+        </svg>
+      </div>
+      <div class="specimen-name serif">Build Your Own Herbarium</div>
+      <div class="specimen-latin">Press, mount, and catalogue a 30-specimen personal collection.</div>
+      <div class="specimen-tags"><span>10 weeks</span><span>Requires any 2 courses</span></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="method" class="wrap method">
+  <div class="section-head reveal">
+    <div>
+      <span class="tag mono">THE METHOD</span>
+      <h2 class="serif">The same four steps as any herbarium sheet.</h2>
+    </div>
+    <p>Every lesson, regardless of course, moves through this exact sequence — it's the real process, not a marketing framework.</p>
+  </div>
+  <div class="method-grid reveal">
+    <div class="method-step">
+      <span class="ms-num mono">01</span>
+      <h3 class="serif">Observe</h3>
+      <p>Look at the actual plant — living, pressed, or in careful reference photos — before reading anything about it.</p>
+    </div>
+    <div class="method-step">
+      <span class="ms-num mono">02</span>
+      <h3 class="serif">Sketch</h3>
+      <p>Record its structure by hand: leaf shape, vein pattern, arrangement. Drawing forces you to actually look.</p>
+    </div>
+    <div class="method-step">
+      <span class="ms-num mono">03</span>
+      <h3 class="serif">Identify</h3>
+      <p>Key the plant out against a dichotomous key, narrowing family, genus, and species from what you observed.</p>
+    </div>
+    <div class="method-step">
+      <span class="ms-num mono">04</span>
+      <h3 class="serif">Archive</h3>
+      <p>File the sketch and identification with a proper label — date, location, and name — so it's useful later.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap testimonials">
+  <div class="section-head reveal">
+    <div>
+      <span class="tag mono">FROM THE COHORTS</span>
+      <h2 class="serif">What students say after their first course.</h2>
+    </div>
+  </div>
+  <div class="test-grid reveal">
+    <div class="test-card">
+      <p class="test-quote">I'd tried plant apps for years and never remembered a single species. Sketching them by hand is the only thing that's actually stuck.</p>
+      <div class="test-person">
+        <div class="test-avatar serif">M</div>
+        <div><div class="test-name">Maya T.</div><div class="test-role">Completed Course 002 &amp; 011</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <p class="test-quote">The weekly feedback on my sketches was worth the entire course by itself. My instructor caught mistakes I didn't know I was making.</p>
+      <div class="test-person">
+        <div class="test-avatar serif">D</div>
+        <div><div class="test-name">David O.</div><div class="test-role">Completed Course 014</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <p class="test-quote">I built a 30-specimen collection of plants from my own backyard. It sits on my shelf now and I still add to it most weekends.</p>
+      <div class="test-person">
+        <div class="test-avatar serif">S</div>
+        <div><div class="test-name">Sana K.</div><div class="test-role">Completed Course 034</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="enroll" class="enroll">
+  <div class="section-head reveal" style="padding-top:0; margin-bottom:40px;">
+    <div>
+      <span class="tag mono">ENROLL</span>
+      <h2 class="serif">Start with Specimen No. 001.</h2>
+    </div>
+  </div>
+  <div class="enroll-inner reveal">
+    <div>
+      <h2 class="serif">Join the next cohort.</h2>
+      <p>Cohorts start monthly and stay small — 20 students, one instructor. Tell us where you're starting from and we'll recommend a course.</p>
+    </div>
+    <form onsubmit="event.preventDefault(); this.querySelector('.btn-primary').textContent='Enrolled — check your inbox';">
+      <div class="form-field">
+        <label for="name">Name</label>
+        <input id="name" type="text" placeholder="Alex Kim" required>
+      </div>
+      <div class="form-field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="alex@email.com" required>
+      </div>
+      <div class="form-field">
+        <label for="level">Experience level</label>
+        <select id="level">
+          <option>New to plant identification</option>
+          <option>Some hobby experience</option>
+          <option>Trained in botany or illustration</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="msg">What do you want to learn?</label>
+        <textarea id="msg" placeholder="e.g. I want to identify the trees on my daily walk."></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="border:none; cursor:pointer; width:100%;">Enroll now</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Herbarium School of Botanical Observation</div>
+  <div class="foot-links">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#curriculum">Curriculum</a>
+    <a href="#enroll">Enroll</a>
+  </div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  const sections = ['home','about','curriculum','method','enroll'].map(id=>document.getElementById(id));
+  const navLinks = document.querySelectorAll('nav a');
+  function updateActiveNav(){
+    let current = sections[0].id;
+    sections.forEach(sec=>{ if(window.scrollY >= sec.offsetTop - 200) current = sec.id; });
+    navLinks.forEach(a=>{ a.classList.toggle('active', a.getAttribute('href') === '#'+current); });
+  }
+  window.addEventListener('scroll', updateActiveNav);
+  updateActiveNav();
+
+  document.querySelector('.menu-btn').addEventListener('click', ()=>{
+    const ul = document.querySelector('nav ul');
+    const isOpen = ul.style.display === 'flex';
+    if(isOpen){ ul.style.display='none'; }
+    else{
+      ul.style.display='flex'; ul.style.flexDirection='column'; ul.style.position='fixed';
+      ul.style.top='64px'; ul.style.right='6vw'; ul.style.background='var(--panel)';
+      ul.style.border='1px solid var(--line)'; ul.style.padding='16px 20px'; ul.style.gap='16px'; ul.style.zIndex='60';
+    }
+  });
+</script>
+
+</body>
+</html>
